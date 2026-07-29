@@ -2,16 +2,13 @@ import { MessageSquareCheck, Search } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Chats from "../components/chatComponents/Chats";
-import { useDispatch } from "react-redux";
 import SideBar from "../components/SideBar";
-import { setName } from "../redux/slices/nameSlice";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState({}); // Logged in user
   const [allUsers, setAllUsers] = useState([]); // List of people to chat with
   const [selectedChatUser, setSelectedChatUser] = useState(null);
-  const dispatch = useDispatch();
 
   useEffect(() => {
     async function fetchData() {
@@ -23,13 +20,13 @@ const UserDashboard = () => {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-          }
+          },
         );
         const userRes = await userReq.json();
 
         if (userReq.ok) {
           setCurrentUser(userRes.userData);
-          dispatch(setName(userRes.userData?.Name));
+          localStorage.setItem("user", userRes.userData?.Name);
         } else if (userRes.userErr) {
           navigate("/loginPage");
         }
@@ -41,7 +38,7 @@ const UserDashboard = () => {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
-          }
+          },
         );
         const listRes = await listReq.json();
         if (listReq.ok) {
@@ -82,11 +79,11 @@ const UserDashboard = () => {
                   : "hover:bg-gray-200"
               }`}
             >
-              <img
-                src="/profile.jpg"
-                alt=""
-                className="w-11 h-11 rounded-full object-cover mr-3"
-              />
+              <div className="w-11 h-11 rounded-full mr-3 text-sm font-bold text-center pt-2.5 bg-gray-300">
+                {user.Name.split(" ")
+                  .map((word) => word[0])
+                  .join("")}
+              </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold text-sm text-gray-800 truncate">
                   {user.Name}

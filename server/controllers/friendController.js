@@ -87,9 +87,8 @@ const getAllFriends = async (req, res) => {
     try {
         if (req.user) {
             const friendData = await friendService.getAllFriends(req.user?._id)
-            console.log(friendData)
             if (friendData.length > 0) {
-                let arr = friendData.map((elem) => elem.friends)
+                let arr = friendData[0].friends.map((elem) => elem)
                 const friendDatas = await user.getUsersByArr(arr)
                 if (friendDatas == "missing") {
                     res.status(404).json({ userErr: "Ids missing" })
@@ -134,10 +133,34 @@ const getAllFriendRequests = async (req, res) => {
     }
 }
 
+
+//get all sent friend requests by users
+const getAllSentFriendRequests = async (req, res) => {
+    try {
+        if (req.user) {
+            const friendRequests = await friendService.getAllSentFriendRequests(req.user?._id)
+            if (friendRequests) {
+                const friendData = await user.getUsersByArr(friendRequests[0].friends)
+                res.status(200).json({ message: friendData })
+            } else {
+                res.status(400).json({ err: "No req sent" })
+            }
+        }
+        else {
+            res.status(404).json({ userErr: "No user found" })
+        }
+
+    } catch (error) {
+        console.log("Error at getAllSentFriendRequests\n", error)
+        res.status(500).json({ err: "Server Error" })
+    }
+}
+
 module.exports = {
     friendRequests,
     deleteFriendRequests,
     acceptFriendRequests,
     getAllFriends,
-    getAllFriendRequests
+    getAllFriendRequests,
+    getAllSentFriendRequests
 }

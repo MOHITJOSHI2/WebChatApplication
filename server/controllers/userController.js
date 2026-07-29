@@ -1,6 +1,7 @@
 const userServices = require("../services/usersServices")
 const friend = require("../services/friendsService")
 const jwt = require('jsonwebtoken')
+const mongoose = require('mongoose')
 require('dotenv').config({ quiet: true })
 
 // Signup controller for user
@@ -97,6 +98,7 @@ const deleteUser = async (req, res) => {
 // User data controller
 const getUserData = async (req, res) => {
     try {
+
         if (req.user) {
             res.status(200).json({ userData: req.user })
         } else {
@@ -111,30 +113,52 @@ const getUserData = async (req, res) => {
 
 const getAllUsers = async (req, res) => {
     try {
-        if (req.user) {
-            const data = await userServices.getUser(req.user?.Email)
-            const friendData = await friend.getAllFriends(req.user?._id)
-
-            const friendIds = friendData.map((elem) => elem.friends.toString())
-
-            const newData = data.filter(user =>
-                !friendIds.includes(user._id.toString())
-            );
-
-            if (newData) {
-                res.status(200).json({ message: newData })
-            } else {
-                res.status(400).json({ err: "No user data" })
-            }
-        } else {
-            res.status(404).json({ userErr: "No user found" })
+        if (!req?.user) {
+            return res.status(404).json({ userErr: "No user found" });
         }
-    } catch (error) {
 
-        console.log("Error at getAllUsers\n", error)
-        res.status(500).json({ err: "Server Error" })
+        const users = await userServices.getUser(req.user?.email)
+        const userIds = users.map(elem => elem._id.toString())
+
+        // Friends
+        const friends = await friend.getAllFriends(req.user?._id)
+        const friendsIds =
+            friends[0]?.friends.map(elem => elem.toString()) || []
+
+        // Sent requests
+        const friendRequests =
+            await friend.getAllSentFriendRequests(req.user?._id)
+
+        const friendRequestIds =
+            friendRequests[0]?.friends.map(elem => elem.toString()) || []
+
+        // Combine excluded users
+        const excludedUsers = new Set([
+            ...friendsIds,
+            ...friendRequestIds,
+            req.user._id.toString()
+        ])
+
+        // Filter users who are NOT excluded
+        const notFriendsIds = userIds.filter(
+            id => !excludedUsers.has(id)
+        )
+
+        const notFriendsIdsObject = notFriendsIds.map(
+            id => new mongoose.Types.ObjectId(id)
+        )
+
+        let notFriends = await userServices.getUsersByArr(notFriendsIds)
+        if (notFriends == 'missing') {
+            notFriends = []
+        }
+        res.status(200).json({ message: notFriends });
+
+    } catch (error) {
+        console.error("Error at getAllUsers:", error);
+        res.status(500).json({ err: "Server Error" });
     }
-}
+};
 
 
 module.exports = {

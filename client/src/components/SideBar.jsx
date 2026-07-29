@@ -1,5 +1,4 @@
 import React from "react";
-import { useSelector } from "react-redux";
 import {
   Contact,
   HelpCircle,
@@ -11,7 +10,6 @@ import {
 import { useLocation, useNavigate } from "react-router-dom";
 
 const SideBar = () => {
-  const name = useSelector((state) => state.name);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -21,15 +19,19 @@ const SideBar = () => {
     <aside className="w-65 bg-slate-50  flex flex-col p-4 gap-2">
       <div className="flex items-center gap-1 mb-6 px-2">
         <div className="relative">
-          <img
-            src="/profile.jpg"
-            className="w-10 h-10 rounded-full object-cover"
-            alt="profile"
-          />
+          <div className="w-10 h-10 text-center pt-2 rounded-full bg-gray-200">
+            {localStorage
+              .getItem("user")
+              .split(" ")
+              .map((word) => word[0])
+              .join("")}
+          </div>
           <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
         </div>
         <div className="overflow-hidden">
-          <h2 className="text-sm font-bold truncate">{name}</h2>
+          <h2 className="text-sm font-bold truncate">
+            {localStorage.getItem("user")}
+          </h2>
           <p className="text-xs text-gray-500">Online</p>
         </div>
       </div>

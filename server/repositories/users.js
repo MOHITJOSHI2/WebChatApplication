@@ -29,11 +29,11 @@ class usersRepository {
     }
 
     async getUserByPhone(phone) {
-        return await User.findOne({ Phone: phone })
+        return await User.find({ Phone: phone })
     }
 
     async getUserByEmail(email) {
-        return await User.findOne({ Email: email })
+        return await User.find({ Email: email })
     }
 
     //For request data

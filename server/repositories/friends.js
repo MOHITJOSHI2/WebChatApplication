@@ -3,12 +3,11 @@ const friendRequests = require("../models/initialFriends/friendRequests");
 
 class Friend {
     async addFriend(ids) {
-        const newFriend = new friends({
-            user: ids._id,
-            friends: ids.friend_id
-        })
-
-        return await newFriend.save()
+        return await friends.findOneAndUpdate(
+            { user: ids._id },
+            { $addToSet: { friends: ids.friend_id } },
+            { upsert: true, new: true }
+        );
     }
 
     //Get all the friends
@@ -18,26 +17,32 @@ class Friend {
 
     //Initial Friend Requests
     async friendRequests(ids) {
-        const newFriend = new friendRequests({
-            user: ids._id,
-            friends: ids.friend_id
-        })
-
-        return await newFriend.save()
+        return await friendRequests.findOneAndUpdate(
+            { user: ids._id },
+            { $addToSet: { friends: ids.friend_id } },
+            { upsert: true, new: true }
+        )
     }
 
-    //Get all the friend Requests
+    //Get all the friend Requests (received by user)
     async getFriendRequests(user_id) {
         return await friendRequests.find(
             { friends: user_id }
         )
     }
 
+    //Get all sent friend Requests (sent BY user)
+    async getSentFriendRequests(user_id) {
+        return await friendRequests.find(
+            { user: user_id }
+        )
+    }
+
     // Accept friendRequest or delete
     async deleteFriendRequest(ids) {
         return await friendRequests.findOneAndDelete({
-            user: ids.friend_id,   // sender
-            friends: ids._id       // receiver (you)
+            user: ids.friend_id,
+            friends: ids._id
         })
     }
 }

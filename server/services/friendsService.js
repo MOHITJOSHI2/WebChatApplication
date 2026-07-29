@@ -24,9 +24,14 @@ class FriendService {
         }
     }
 
-    //Get all friend Requests
+    //Get all friend Requests (received)
     async getAllFriendRequests(user_id) {
         return await friendRepository.getFriendRequests(user_id)
+    }
+
+    //Get all sent friend Requests (sent by user)
+    async getAllSentFriendRequests(user_id) {
+        return await friendRepository.getSentFriendRequests(user_id)
     }
 
     // Initial Friend requests delete
